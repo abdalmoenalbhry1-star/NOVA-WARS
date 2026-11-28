@@ -1,0 +1,10 @@
+{
+  "name": "NOVA WARS",
+  "short_name": "NOVA WARS",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#101820",
+  "theme_color": "#101820",
+  "description": "NOVA WARS - Strategy Game"
+}

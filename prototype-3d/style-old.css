@@ -1,0 +1,295 @@
+*{box-sizing:border-box}
+html,body{
+margin:0;
+width:100%;
+height:100%;
+overflow:hidden;
+background:#111;
+font-family:Arial,sans-serif;
+touch-action:none
+}
+body{display:flex;flex-direction:column}
+#top{
+height:52px;
+background:#151b24;
+color:white;
+display:flex;
+align-items:center;
+justify-content:space-around;
+font-size:14px;
+z-index:2
+}
+#game{
+display:block;
+width:100%;
+flex:1;
+background:#263b25
+}
+#info{
+position:fixed;
+bottom:10px;
+left:10px;
+right:10px;
+min-height:55px;
+padding:8px;
+background:rgba(15,18,24,.92);
+border:1px solid #3c4655;
+border-radius:14px;
+display:flex;
+align-items:center;
+gap:8px;
+color:white
+}
+#selected{
+flex:1;
+font-size:13px
+}
+button{
+border:0;
+border-radius:10px;
+padding:10px 12px;
+background:#26384d;
+color:white;
+font-weight:bold
+}
+button:active{transform:scale(.95)}
+
+/* ===== NOVA WARS MAIN MENU ===== */
+
+#top,#info {
+  display:none;
+}
+
+body.playing #top {
+  display:flex;
+}
+
+body.playing #info {
+  display:flex;
+}
+
+#main-menu {
+  position:fixed;
+  inset:0;
+  z-index:1000;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  background:
+    linear-gradient(to bottom,transparent 35%,rgba(5,12,15,.3)),
+    linear-gradient(180deg,#8ab4ce 0%,#d4c9a5 48%,#536b42 75%,#172b20 100%);
+  color:white;
+}
+
+.menu-sky {
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.7),transparent 42%),
+    linear-gradient(180deg,#739bb7,#d4c7a6 65%,#526e45);
+}
+
+.menu-mountains {
+  position:absolute;
+  bottom:15%;
+  width:120%;
+  height:50%;
+  background:#647b78;
+  clip-path:polygon(0 100%,0 75%,18% 28%,31% 68%,49% 8%,67% 67%,82% 25%,100% 75%,100% 100%);
+  opacity:.75;
+}
+
+.menu-forest {
+  position:absolute;
+  bottom:-5%;
+  width:120%;
+  height:40%;
+  background:
+    radial-gradient(ellipse at 10% 100%,#142b20 0 23%,transparent 24%),
+    radial-gradient(ellipse at 30% 100%,#1d3925 0 27%,transparent 28%),
+    radial-gradient(ellipse at 55% 100%,#142b20 0 30%,transparent 31%),
+    radial-gradient(ellipse at 80% 100%,#203d28 0 30%,transparent 31%),
+    linear-gradient(transparent,#172c20);
+}
+
+.menu-castle {
+  position:absolute;
+  width:280px;
+  height:210px;
+  bottom:22%;
+  left:50%;
+  transform:translateX(-50%);
+  filter:drop-shadow(0 12px 12px rgba(0,0,0,.4));
+}
+
+.castle-center {
+  position:absolute;
+  width:115px;
+  height:125px;
+  left:82px;
+  bottom:0;
+  background:linear-gradient(90deg,#776c5a,#d5c5a1,#796b57);
+  border:3px solid #665844;
+  border-radius:5px 5px 0 0;
+}
+
+.castle-wall {
+  position:absolute;
+  bottom:0;
+  left:30px;
+  width:220px;
+  height:65px;
+  background:linear-gradient(90deg,#81725c,#d5c19a,#77674f);
+  border:3px solid #5b5143;
+}
+
+.castle-tower {
+  position:absolute;
+  bottom:35px;
+  width:65px;
+  height:130px;
+  background:linear-gradient(90deg,#6e604e,#c9b68e,#71634f);
+  border:3px solid #5c5143;
+}
+
+.tower-left {left:20px}
+.tower-right {right:20px;height:155px}
+
+.castle-tower:before {
+  content:"";
+  position:absolute;
+  top:-35px;
+  left:-5px;
+  width:65px;
+  height:45px;
+  background:#604b42;
+  clip-path:polygon(50% 0,100% 100%,0 100%);
+}
+
+.castle-center:before {
+  content:"";
+  position:absolute;
+  top:-45px;
+  left:15px;
+  width:80px;
+  height:50px;
+  background:#66517a;
+  clip-path:polygon(50% 0,100% 100%,0 100%);
+}
+
+.castle-gate {
+  position:absolute;
+  bottom:0;
+  left:123px;
+  width:35px;
+  height:53px;
+  background:#302b25;
+  border-radius:20px 20px 0 0;
+  border:3px solid #d0ad6b;
+}
+
+.menu-brand {
+  position:absolute;
+  top:7%;
+  width:100%;
+  text-align:center;
+  z-index:2;
+  text-shadow:0 3px 5px #34281d;
+}
+
+.brand-small {
+  font-size:10px;
+  letter-spacing:5px;
+  color:#f2dca6;
+}
+
+.menu-brand h1 {
+  margin:8px 0;
+  font-family:Georgia,serif;
+  font-size:clamp(35px,8vw,65px);
+  letter-spacing:3px;
+  color:#f5d58b;
+  -webkit-text-stroke:1px #75421f;
+  text-shadow:0 3px 0 #673c20,0 6px 12px #111;
+}
+
+.menu-brand h1 span {
+  color:#fff0c1;
+}
+
+.brand-line {
+  width:150px;
+  height:2px;
+  margin:auto;
+  background:linear-gradient(90deg,transparent,#f3d28b,transparent);
+}
+
+.menu-brand p {
+  font-size:13px;
+  color:#fff2d6;
+}
+
+.menu-buttons {
+  position:absolute;
+  z-index:5;
+  bottom:13%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:12px;
+}
+
+.menu-buttons button {
+  min-width:190px;
+  padding:13px 25px;
+  border:2px solid #d9b66f;
+  border-radius:5px;
+  color:#fff3d4;
+  font-size:17px;
+  background:linear-gradient(#705b3d,#352d27);
+  box-shadow:0 5px 12px #1118,inset 0 1px #fff8;
+}
+
+.menu-buttons button:first-child {
+  min-width:220px;
+  font-size:21px;
+  background:linear-gradient(#b98a43,#64431f);
+}
+
+.menu-buttons button:active {
+  transform:scale(.94);
+}
+
+.menu-player {
+  position:absolute;
+  bottom:5%;
+  z-index:5;
+  font-size:12px;
+  color:#fff0c9;
+}
+
+.menu-version {
+  position:absolute;
+  bottom:1%;
+  right:12px;
+  font-size:9px;
+  color:#fff8;
+}
+
+#main-menu.hidden {
+  display:none;
+}
+
+@media (orientation:landscape) {
+  .menu-castle {
+    transform:translateX(-50%) scale(.85);
+  }
+  .menu-brand {
+    top:4%;
+  }
+  .menu-buttons {
+    bottom:8%;
+  }
+}

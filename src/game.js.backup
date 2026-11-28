@@ -1,0 +1,189 @@
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+let W=0,H=0;
+let cam={x:0,y:0};
+let dragging=false;
+let last={x:0,y:0};
+let gold=1000;
+let energy=100;
+let selected=null;
+
+const world={
+  w:1800,
+  h:1100,
+  territories:[
+    {x:100,y:120,w:430,h:300,owner:"player"},
+    {x:650,y:100,w:400,h:280,owner:"neutral"},
+    {x:1160,y:160,w:480,h:300,owner:"enemy"},
+    {x:260,y:560,w:420,h:300,owner:"neutral"},
+    {x:820,y:520,w:430,h:330,owner:"enemy"},
+    {x:1350,y:620,w:350,h:300,owner:"enemy"}
+  ],
+  units:[
+    {x:300,y:250,owner:"player",hp:100,attack:20},
+    {x:390,y:300,owner:"player",hp:100,attack:20},
+    {x:1320,y:300,owner:"enemy",hp:100,attack:15},
+    {x:1420,y:350,owner:"enemy",hp:100,attack:15},
+    {x:980,y:670,owner:"enemy",hp:100,attack:18}
+  ]
+};
+
+function resize(){
+  const r=canvas.getBoundingClientRect();
+  W=canvas.width=r.width*devicePixelRatio;
+  H=canvas.height=r.height*devicePixelRatio;
+  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+}
+addEventListener("resize",resize);
+resize();
+
+function color(owner){
+  if(owner==="player")return "#2878d8";
+  if(owner==="enemy")return "#c53d3d";
+  return "#777d86";
+}
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+
+  ctx.save();
+  ctx.translate(-cam.x,-cam.y);
+
+  ctx.fillStyle="#31552d";
+  ctx.fillRect(cam.x,cam.y,W,H);
+
+  // grid
+  ctx.strokeStyle="rgba(255,255,255,.07)";
+  ctx.lineWidth=1;
+  for(let x=0;x<world.w;x+=50){
+    ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,world.h);ctx.stroke();
+  }
+  for(let y=0;y<world.h;y+=50){
+    ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(world.w,y);ctx.stroke();
+  }
+
+  // territories
+  for(const t of world.territories){
+    ctx.fillStyle=color(t.owner);
+    ctx.globalAlpha=.35;
+    ctx.fillRect(t.x,t.y,t.w,t.h);
+    ctx.globalAlpha=1;
+    ctx.strokeStyle=color(t.owner);
+    ctx.lineWidth=4;
+    ctx.strokeRect(t.x,t.y,t.w,t.h);
+  }
+
+  // units
+  for(const u of world.units){
+    ctx.beginPath();
+    ctx.arc(u.x,u.y,18,0,Math.PI*2);
+    ctx.fillStyle=color(u.owner);
+    ctx.fill();
+    ctx.strokeStyle="#fff";
+    ctx.lineWidth=2;
+    ctx.stroke();
+
+    ctx.fillStyle="#111";
+    ctx.fillRect(u.x-22,u.y-31,44,5);
+    ctx.fillStyle="#48d66b";
+    ctx.fillRect(u.x-22,u.y-31,44*Math.max(0,u.hp)/100,5);
+
+    if(u===selected){
+      ctx.beginPath();
+      ctx.arc(u.x,u.y,26,0,Math.PI*2);
+      ctx.strokeStyle="#fff";
+      ctx.lineWidth=2;
+      ctx.stroke();
+    }
+  }
+
+  ctx.restore();
+}
+
+function screenToWorld(x,y){
+  return {x:x+cam.x,y:y+cam.y};
+}
+
+canvas.addEventListener("pointerdown",e=>{
+  dragging=true;
+  last={x:e.clientX,y:e.clientY};
+});
+
+canvas.addEventListener("pointermove",e=>{
+  if(!dragging)return;
+  cam.x-=e.clientX-last.x;
+  cam.y-=e.clientY-last.y;
+  cam.x=Math.max(0,Math.min(world.w-W,cam.x));
+  cam.y=Math.max(0,Math.min(world.h-H,cam.y));
+  last={x:e.clientX,y:e.clientY};
+});
+
+canvas.addEventListener("pointerup",e=>{
+  if(!dragging)return;
+  const dx=e.clientX-last.x;
+  const dy=e.clientY-last.y;
+  dragging=false;
+
+  const p=screenToWorld(e.clientX,e.clientY);
+
+  let hit=null;
+  for(const u of world.units){
+    if(Math.hypot(u.x-p.x,u.y-p.y)<30){
+      hit=u;break;
+    }
+  }
+
+  if(hit){
+    selected=hit;
+    document.getElementById("selected").textContent=
+      hit.owner==="player"?"⚔️ وحدتك":"☠️ وحدة العدو";
+  }else if(selected && selected.owner==="player"){
+    selected.x=p.x;
+    selected.y=p.y;
+  }
+
+  draw();
+});
+
+document.getElementById("army").onclick=()=>{
+  if(gold<100){
+    alert("لا يوجد ذهب كافٍ");
+    return;
+  }
+
+  world.units.push({
+    x:330+Math.random()*100,
+    y:260+Math.random()*100,
+    owner:"player",
+    hp:100,
+    attack:20
+  });
+
+  gold-=100;
+  update();
+  draw();
+};
+
+document.getElementById("build").onclick=()=>{
+  if(gold<300){
+    alert("لا يوجد ذهب كافٍ");
+    return;
+  }
+  gold-=300;
+  energy+=10;
+  update();
+};
+
+function update(){
+  document.getElementById("gold").textContent=gold;
+  document.getElementById("energy").textContent=energy;
+}
+
+setInterval(()=>{
+  energy=Math.min(100,energy+1);
+  update();
+},3000);
+
+update();
+draw();

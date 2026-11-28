@@ -1,0 +1,21 @@
+NOVA WARS visual pack
+========================
+
+Put the "assets" folder into ~/NOVA-WARS/ so the final path is:
+
+~/NOVA-WARS/assets/landgrabbers/level_01.jpg
+...
+~/NOVA-WARS/assets/landgrabbers/level_09.jpg
+
+The cropped images contain only the game artwork from the uploaded screenshots;
+the large black phone-capture margins were removed.
+
+visual_patch.js is a hook for the existing Canvas game. It does NOT replace the
+existing game files. It adds a visual level layer and exposes:
+
+NOVA_VISUALS.setLevel(0..8)
+NOVA_VISUALS.next()
+NOVA_VISUALS.enabled = true/false
+
+For the next step, the image layer can be changed from a static screenshot into
+an actual interactive map while keeping the same visual direction.

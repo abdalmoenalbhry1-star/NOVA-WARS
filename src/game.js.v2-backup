@@ -1,0 +1,449 @@
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let W = 0, H = 0;
+let cam = { x: 0, y: 0 };
+let dragging = false;
+let moved = false;
+let last = { x: 0, y: 0 };
+
+let gold = Number(localStorage.getItem("nova_gold") || 1000);
+let energy = Number(localStorage.getItem("nova_energy") || 100);
+
+let selected = null;
+let gameTime = 0;
+
+const world = {
+  w: 1800,
+  h: 1100,
+
+  territories: [
+    { id: 1, x: 100, y: 120, w: 430, h: 300, owner: "player", income: 20 },
+    { id: 2, x: 650, y: 100, w: 400, h: 280, owner: "neutral", income: 15 },
+    { id: 3, x: 1160, y: 160, w: 480, h: 300, owner: "enemy", income: 20 },
+    { id: 4, x: 260, y: 560, w: 420, h: 300, owner: "neutral", income: 25 },
+    { id: 5, x: 820, y: 520, w: 430, h: 330, owner: "enemy", income: 25 },
+    { id: 6, x: 1350, y: 620, w: 350, h: 300, owner: "enemy", income: 30 }
+  ],
+
+  bases: [
+    { x: 300, y: 250, owner: "player", hp: 1000 },
+    { x: 1450, y: 300, owner: "enemy", hp: 1000 }
+  ],
+
+  units: [
+    { id: 1, x: 300, y: 250, owner: "player", hp: 100, maxHp: 100, attack: 20, range: 95, speed: 90 },
+    { id: 2, x: 390, y: 300, owner: "player", hp: 100, maxHp: 100, attack: 20, range: 95, speed: 90 },
+
+    { id: 101, x: 1320, y: 300, owner: "enemy", hp: 100, maxHp: 100, attack: 15, range: 90, speed: 55 },
+    { id: 102, x: 1420, y: 350, owner: "enemy", hp: 100, maxHp: 100, attack: 15, range: 90, speed: 55 },
+    { id: 103, x: 980, y: 670, owner: "enemy", hp: 100, maxHp: 100, attack: 18, range: 90, speed: 50 }
+  ]
+};
+
+function resize() {
+  const r = canvas.getBoundingClientRect();
+
+  W = r.width;
+  H = r.height;
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+window.addEventListener("resize", resize);
+resize();
+
+function ownerColor(owner) {
+  if (owner === "player") return "#2878d8";
+  if (owner === "enemy") return "#c53d3d";
+  return "#777d86";
+}
+
+function distance(a, b) {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+function nearestEnemy(unit) {
+  let best = null;
+  let bestDistance = Infinity;
+
+  for (const other of world.units) {
+    if (other.owner === unit.owner) continue;
+
+    const d = distance(unit, other);
+
+    if (d < bestDistance) {
+      bestDistance = d;
+      best = other;
+    }
+  }
+
+  return best;
+}
+
+function moveToward(unit, target, dt) {
+  const dx = target.x - unit.x;
+  const dy = target.y - unit.y;
+  const d = Math.hypot(dx, dy);
+
+  if (d < 1) return;
+
+  unit.x += (dx / d) * unit.speed * dt;
+  unit.y += (dy / d) * unit.speed * dt;
+
+  unit.x = Math.max(20, Math.min(world.w - 20, unit.x));
+  unit.y = Math.max(20, Math.min(world.h - 20, unit.y));
+}
+
+function attack(attacker, target, dt) {
+  if (!target || target.hp <= 0) return;
+
+  target.hp -= attacker.attack * dt;
+
+  if (target.hp <= 0) {
+    target.hp = 0;
+
+    if (target.owner === "enemy") {
+      gold += 50;
+    }
+  }
+}
+
+function updateAI(dt) {
+  for (const unit of world.units) {
+    if (unit.hp <= 0) continue;
+
+    const enemy = nearestEnemy(unit);
+
+    if (!enemy) continue;
+
+    const d = distance(unit, enemy);
+
+    if (d <= unit.range) {
+      attack(unit, enemy, dt);
+    } else {
+      moveToward(unit, enemy, dt);
+    }
+  }
+
+  world.units = world.units.filter(u => u.hp > 0);
+}
+
+function updateTerritories() {
+  for (const territory of world.territories) {
+    let playerCount = 0;
+    let enemyCount = 0;
+
+    for (const unit of world.units) {
+      if (
+        unit.x >= territory.x &&
+        unit.x <= territory.x + territory.w &&
+        unit.y >= territory.y &&
+        unit.y <= territory.y + territory.h
+      ) {
+        if (unit.owner === "player") playerCount++;
+        if (unit.owner === "enemy") enemyCount++;
+      }
+    }
+
+    if (playerCount > 0 && enemyCount === 0) {
+      territory.owner = "player";
+    } else if (enemyCount > 0 && playerCount === 0) {
+      territory.owner = "enemy";
+    }
+  }
+}
+
+function generateIncome(dt) {
+  let income = 0;
+
+  for (const territory of world.territories) {
+    if (territory.owner === "player") {
+      income += territory.income;
+    }
+  }
+
+  gold += income * dt / 10;
+}
+
+function saveGame() {
+  localStorage.setItem("nova_gold", Math.floor(gold));
+  localStorage.setItem("nova_energy", Math.floor(energy));
+}
+
+function drawGrid() {
+  ctx.strokeStyle = "rgba(255,255,255,.07)";
+  ctx.lineWidth = 1;
+
+  for (let x = 0; x <= world.w; x += 50) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, world.h);
+    ctx.stroke();
+  }
+
+  for (let y = 0; y <= world.h; y += 50) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(world.w, y);
+    ctx.stroke();
+  }
+}
+
+function drawTerritories() {
+  for (const t of world.territories) {
+    ctx.fillStyle = ownerColor(t.owner);
+    ctx.globalAlpha = 0.32;
+    ctx.fillRect(t.x, t.y, t.w, t.h);
+
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = ownerColor(t.owner);
+    ctx.lineWidth = 4;
+    ctx.strokeRect(t.x, t.y, t.w, t.h);
+
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 18px Arial";
+    ctx.fillText(
+      t.owner === "player"
+        ? "منطقتك"
+        : t.owner === "enemy"
+          ? "العدو"
+          : "محايدة",
+      t.x + 15,
+      t.y + 28
+    );
+  }
+}
+
+function drawBases() {
+  for (const base of world.bases) {
+    ctx.fillStyle = ownerColor(base.owner);
+    ctx.fillRect(base.x - 35, base.y - 35, 70, 70);
+
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(base.x - 35, base.y - 35, 70, 70);
+
+    ctx.fillStyle = "#111";
+    ctx.fillRect(base.x - 35, base.y - 48, 70, 7);
+
+    ctx.fillStyle = "#52d273";
+    ctx.fillRect(
+      base.x - 35,
+      base.y - 48,
+      70 * Math.max(0, base.hp) / 1000,
+      7
+    );
+  }
+}
+
+function drawUnits() {
+  for (const u of world.units) {
+    ctx.beginPath();
+    ctx.arc(u.x, u.y, 18, 0, Math.PI * 2);
+
+    ctx.fillStyle = ownerColor(u.owner);
+    ctx.fill();
+
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = "#111";
+    ctx.fillRect(u.x - 22, u.y - 31, 44, 5);
+
+    ctx.fillStyle = "#48d66b";
+    ctx.fillRect(
+      u.x - 22,
+      u.y - 31,
+      44 * Math.max(0, u.hp) / u.maxHp,
+      5
+    );
+
+    if (u === selected) {
+      ctx.beginPath();
+      ctx.arc(u.x, u.y, 27, 0, Math.PI * 2);
+
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+  }
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+
+  ctx.save();
+
+  ctx.translate(-cam.x, -cam.y);
+
+  ctx.fillStyle = "#31552d";
+  ctx.fillRect(0, 0, world.w, world.h);
+
+  drawGrid();
+  drawTerritories();
+  drawBases();
+  drawUnits();
+
+  ctx.restore();
+
+  updateUI();
+}
+
+function updateUI() {
+  document.getElementById("gold").textContent = Math.floor(gold);
+  document.getElementById("energy").textContent = Math.floor(energy);
+
+  if (!selected) {
+    document.getElementById("selected").textContent = "اختر وحدة";
+  } else {
+    document.getElementById("selected").textContent =
+      selected.owner === "player"
+        ? `⚔️ وحدتك | HP ${Math.floor(selected.hp)}`
+        : `☠️ عدو | HP ${Math.floor(selected.hp)}`;
+  }
+}
+
+function screenToWorld(x, y) {
+  return {
+    x: x + cam.x,
+    y: y + cam.y
+  };
+}
+
+canvas.addEventListener("pointerdown", e => {
+  dragging = true;
+  moved = false;
+
+  last = {
+    x: e.clientX,
+    y: e.clientY
+  };
+});
+
+canvas.addEventListener("pointermove", e => {
+  if (!dragging) return;
+
+  const dx = e.clientX - last.x;
+  const dy = e.clientY - last.y;
+
+  if (Math.abs(dx) + Math.abs(dy) > 3) {
+    moved = true;
+  }
+
+  cam.x -= dx;
+  cam.y -= dy;
+
+  const maxCamX = Math.max(0, world.w - W);
+  const maxCamY = Math.max(0, world.h - H);
+
+  cam.x = Math.max(0, Math.min(maxCamX, cam.x));
+  cam.y = Math.max(0, Math.min(maxCamY, cam.y));
+
+  last = {
+    x: e.clientX,
+    y: e.clientY
+  };
+
+  draw();
+});
+
+canvas.addEventListener("pointerup", e => {
+  if (!dragging) return;
+
+  dragging = false;
+
+  if (moved) return;
+
+  const p = screenToWorld(e.clientX, e.clientY);
+
+  let hit = null;
+
+  for (const u of world.units) {
+    if (distance(u, p) < 30) {
+      hit = u;
+      break;
+    }
+  }
+
+  if (hit) {
+    selected = hit;
+  } else if (selected && selected.owner === "player") {
+    selected.x = p.x;
+    selected.y = p.y;
+  }
+
+  draw();
+});
+
+document.getElementById("army").onclick = () => {
+  if (gold < 100) {
+    alert("لا يوجد ذهب كافٍ");
+    return;
+  }
+
+  world.units.push({
+    id: Date.now(),
+    x: 300 + Math.random() * 100,
+    y: 250 + Math.random() * 100,
+    owner: "player",
+    hp: 100,
+    maxHp: 100,
+    attack: 20,
+    range: 95,
+    speed: 90
+  });
+
+  gold -= 100;
+
+  saveGame();
+  draw();
+};
+
+document.getElementById("build").onclick = () => {
+  if (gold < 300) {
+    alert("لا يوجد ذهب كافٍ");
+    return;
+  }
+
+  gold -= 300;
+  energy = Math.min(100, energy + 10);
+
+  saveGame();
+  draw();
+};
+
+let lastTime = performance.now();
+
+function loop(now) {
+  const dt = Math.min((now - lastTime) / 1000, 0.05);
+
+  lastTime = now;
+  gameTime += dt;
+
+  updateAI(dt);
+  updateTerritories();
+  generateIncome(dt);
+
+  if (Math.floor(gameTime) % 3 === 0) {
+    saveGame();
+  }
+
+  draw();
+
+  requestAnimationFrame(loop);
+}
+
+setInterval(() => {
+  energy = Math.min(100, energy + 1);
+  saveGame();
+}, 3000);
+
+updateUI();
+requestAnimationFrame(loop);
