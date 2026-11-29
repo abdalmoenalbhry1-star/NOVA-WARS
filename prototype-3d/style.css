@@ -404,3 +404,37 @@ footer{
   .menu-copy p{margin-bottom:12px}
   #play,.secondary{width:240px;padding:9px 18px}
 }
+
+
+/* ===== NOVA WARS 4K MAIN MENU ===== */
+#menu.nova-menu-4k {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background:
+        #050505
+        url("./assets/menu-4k.png")
+        center center / cover
+        no-repeat;
+}
+
+#menu.nova-menu-4k::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(
+            90deg,
+            rgba(0,0,0,.18) 0%,
+            rgba(0,0,0,0) 48%,
+            rgba(0,0,0,.22) 100%
+        );
+    pointer-events: none;
+}
+
+#menu.nova-menu-4k > * {
+    position: relative;
+    z-index: 2;
+}
