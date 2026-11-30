@@ -93,6 +93,7 @@ document.getElementById("game-css").href =
     const showMenu = () => {
         menu.classList.remove("nova-menu-loading");
         menu.classList.add("nova-menu-ready");
+        menu.classList.add("show");
     };
 
     image.src =
@@ -106,16 +107,11 @@ document.getElementById("game-css").href =
         });
 
     document.getElementById("leaderboard").addEventListener("click", () => {
-        alert("LEADERBOARD
-
-قائمة المتصدرين ستتوفر قريباً.");
+        alert("LEADERBOARD\\n\\nقائمة المتصدرين ستتوفر قريباً.");
     });
 
     document.getElementById("about").addEventListener("click", () => {
-        alert("NOVA WARS
-
-3D STRATEGY
-COMMAND • CONQUER • SURVIVE");
+        alert("NOVA WARS\\n\\n3D STRATEGY\\nCOMMAND • CONQUER • SURVIVE");
     });
 })();
 </script>
