@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>NOVA WARS</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+
+<div id="boot">
+  <div class="boot-glow"></div>
+  <div class="studio">
+    <div class="studio-mark">N</div>
+    <div class="studio-name">NOVA STUDIOS</div>
+    <div class="studio-line"></div>
+    <div class="studio-sub">A NEW WORLD OF STRATEGY</div>
+  </div>
+</div>
+
+<div id="splash">
+  <div class="stars"></div>
+  <div class="nova-symbol">✦</div>
+  <div class="logo">NOVA <span>WARS</span></div>
+  <div class="logo-sub">COMMAND • CONQUER • SURVIVE</div>
+</div>
+
+<div id="menu" class="nova-menu-4k">
+  <div class="menu-bg"></div>
+
+  <header>
+    <div class="brand">
+      <b>NOVA</b> WARS
+      <small>3D STRATEGY</small>
+    </div>
+
+    <div class="resources">
+      <div>⚡ <b>100</b></div>
+      <div>🪙 <b>1000</b></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="menu-copy">
+      <div class="eyebrow">NOVA COMMAND</div>
+      <h1>مستقبل العالم<br><span>بين يديك</span></h1>
+      <p>
+        ابنِ قاعدتك، طوّر أراضيك، وسيطر على الخريطة.
+      </p>
+
+      <button id="play">▶ ابدأ الحملة</button>
+      <button class="secondary">المهمات</button>
+      <button class="secondary">الجيش والتطوير</button>
+      <button class="secondary">الإعدادات</button>
+    </div>
+  </main>
+
+  <footer>
+    <span>VERSION 0.1 • PRE-ALPHA</span>
+    <span>NOVA STUDIOS © 2026</span>
+  </footer>
+</div>
+
+<div id="game">
+  <div id="game-ui">
+    <div class="hud-left">
+      <div class="hud-card">⚡ <b>100</b></div>
+      <div class="hud-card">🪙 <b>1000</b></div>
+    </div>
+
+    <div class="game-title">NOVA WARS <span>3D</span></div>
+
+    <button id="back-menu">×</button>
+  </div>
+</div>
+
+<script>
+const boot = document.getElementById("boot");
+const splash = document.getElementById("splash");
+const menu = document.getElementById("menu");
+const game = document.getElementById("game");
+
+setTimeout(() => {
+  boot.classList.add("hide");
+  splash.classList.add("show");
+}, 1800);
+
+setTimeout(() => {
+  splash.classList.add("hide");
+  menu.classList.add("show");
+}, 4300);
+
+document.getElementById("play").onclick = () => {
+  menu.classList.remove("show");
+  game.classList.add("show");
+
+  window.dispatchEvent(new Event("nova-start-game"));
+};
+
+document.getElementById("back-menu").onclick = () => {
+  game.classList.remove("show");
+  menu.classList.add("show");
+};
+</script>
+
+<script type="module" src="./game3d.js"></script>
+
+</body>
+</html>
