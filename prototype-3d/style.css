@@ -523,3 +523,105 @@ footer{
     -webkit-backface-visibility: hidden;
     transform: translateZ(0);
 }
+
+/* ===== FINAL FULLSCREEN MENU ===== */
+
+#menu.nova-menu-4k {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: #000 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+#menu.nova-menu-4k.nova-menu-loading {
+    opacity: 0 !important;
+    visibility: hidden !important;
+}
+
+#menu.nova-menu-4k.nova-menu-ready {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transition: opacity .25s ease;
+}
+
+/* الصورة كاملة داخل الشاشة بدون قص */
+#menu.nova-menu-4k #menu-image {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    object-fit: fill !important;
+    object-position: center center !important;
+    user-select: none;
+    -webkit-user-drag: none;
+    pointer-events: none;
+}
+
+/* إزالة الواجهة القديمة بالكامل */
+#menu.nova-menu-4k .menu-bg,
+#menu.nova-menu-4k header,
+#menu.nova-menu-4k main,
+#menu.nova-menu-4k footer {
+    display: none !important;
+}
+
+/* أزرار شفافة فوق أزرار الصورة */
+.nova-menu-hit {
+    position: absolute !important;
+    z-index: 50 !important;
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+}
+
+/* أماكن الأزرار حسب تصميم الصورة */
+.nova-menu-hit.hit-play {
+    left: 13.5%;
+    top: 48%;
+    width: 25%;
+    height: 9%;
+}
+
+.nova-menu-hit.hit-leaderboard {
+    left: 13.5%;
+    top: 58%;
+    width: 25%;
+    height: 9%;
+}
+
+.nova-menu-hit.hit-about {
+    left: 13.5%;
+    top: 68%;
+    width: 25%;
+    height: 9%;
+}
+
+.nova-menu-hit:active {
+    transform: scale(.97);
+}
+
+/* منع أي تمدد/قص/وميض */
+#menu.nova-menu-4k,
+#menu.nova-menu-4k *,
+#menu.nova-menu-4k::before,
+#menu.nova-menu-4k::after {
+    box-sizing: border-box;
+}

@@ -27,9 +27,11 @@
 </div>
 
 <div id="menu" class="nova-menu-4k nova-menu-loading">
-    <div class="nova-menu-hit hit-play" id="play" aria-label="Play"></div>
-    <div class="nova-menu-hit hit-leaderboard" id="leaderboard" aria-label="Leaderboard"></div>
-    <div class="nova-menu-hit hit-about" id="about" aria-label="About"></div>
+    <img id="menu-image" alt="NOVA WARS">
+    
+    <button class="nova-menu-hit hit-play" id="play" aria-label="Play"></button>
+    <button class="nova-menu-hit hit-leaderboard" id="leaderboard" aria-label="Leaderboard"></button>
+    <button class="nova-menu-hit hit-about" id="about" aria-label="About"></button>
 </div>
 
 <div id="game">
@@ -86,30 +88,34 @@ document.getElementById("game-css").href =
 (() => {
     const version = window.NOVA_VERSION || "1";
     const menu = document.getElementById("menu");
-
-    const img = new Image();
-    img.decoding = "async";
-    img.src = "./assets/menu-4k.webp?v=" + encodeURIComponent(version);
+    const image = document.getElementById("menu-image");
 
     const showMenu = () => {
-        requestAnimationFrame(() => {
-            menu.classList.remove("nova-menu-loading");
-            menu.classList.add("nova-menu-ready");
-        });
+        menu.classList.remove("nova-menu-loading");
+        menu.classList.add("nova-menu-ready");
     };
 
-    if (img.complete) {
-        showMenu();
-    } else {
-        img.addEventListener("load", showMenu, {once:true});
-    }
+    image.src =
+        "./assets/menu-4k.webp?v=" + encodeURIComponent(version);
+
+    image.decode()
+        .then(showMenu)
+        .catch(() => {
+            if (image.complete) showMenu();
+            else image.addEventListener("load", showMenu, {once:true});
+        });
 
     document.getElementById("leaderboard").addEventListener("click", () => {
-        alert("LEADERBOARD\n\nقائمة المتصدرين ستتوفر قريباً.");
+        alert("LEADERBOARD
+
+قائمة المتصدرين ستتوفر قريباً.");
     });
 
     document.getElementById("about").addEventListener("click", () => {
-        alert("NOVA WARS\n\n3D STRATEGY\nCOMMAND • CONQUER • SURVIVE");
+        alert("NOVA WARS
+
+3D STRATEGY
+COMMAND • CONQUER • SURVIVE");
     });
 })();
 </script>
