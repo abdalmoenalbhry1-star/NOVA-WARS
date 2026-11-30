@@ -25,18 +25,46 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 document.body.appendChild(renderer.domElement);
 
-// LIGHTING
-scene.add(new THREE.HemisphereLight(0xd9efff, 0x52613a, 2));
+// LIGHTING — REALISTIC MOBILE
+const hemi = new THREE.HemisphereLight(
+  0xdcecff,
+  0x34452c,
+  1.65
+);
+scene.add(hemi);
 
-const sun = new THREE.DirectionalLight(0xffedc5, 2.4);
-sun.position.set(-12, 24, 10);
+const sun = new THREE.DirectionalLight(
+  0xffe6bd,
+  3.0
+);
+
+sun.position.set(-18, 30, 14);
 sun.castShadow = true;
+
 sun.shadow.mapSize.set(1024, 1024);
-sun.shadow.camera.left = -25;
-sun.shadow.camera.right = 25;
-sun.shadow.camera.top = 25;
-sun.shadow.camera.bottom = -25;
+sun.shadow.camera.left = -28;
+sun.shadow.camera.right = 28;
+sun.shadow.camera.top = 28;
+sun.shadow.camera.bottom = -28;
+sun.shadow.camera.near = 1;
+sun.shadow.camera.far = 80;
+
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.02;
+
 scene.add(sun);
+
+// Soft fill light يمنع المناطق الداكنة جدًا
+const fill = new THREE.DirectionalLight(
+  0x9fc8ff,
+  0.45
+);
+fill.position.set(12, 12, -18);
+scene.add(fill);
+
+// ألوان وإضاءة أقرب لعرض ألعاب 3D
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
 
 // MATERIALS
 const mat = (color, roughness = 1) =>
