@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>NOVA WARS</title>
-<link rel="stylesheet" href="./style.css">
+<link id="game-css" rel="stylesheet" href="./style.css">
 </head>
 
 <body>
@@ -26,40 +26,10 @@
   <div class="logo-sub">COMMAND • CONQUER • SURVIVE</div>
 </div>
 
-<div id="menu" class="nova-menu-4k">
-  <div class="menu-bg"></div>
-
-  <header>
-    <div class="brand">
-      <b>NOVA</b> WARS
-      <small>3D STRATEGY</small>
-    </div>
-
-    <div class="resources">
-      <div>⚡ <b>100</b></div>
-      <div>🪙 <b>1000</b></div>
-    </div>
-  </header>
-
-  <main>
-    <div class="menu-copy">
-      <div class="eyebrow">NOVA COMMAND</div>
-      <h1>مستقبل العالم<br><span>بين يديك</span></h1>
-      <p>
-        ابنِ قاعدتك، طوّر أراضيك، وسيطر على الخريطة.
-      </p>
-
-      <button id="play">▶ ابدأ الحملة</button>
-      <button class="secondary">المهمات</button>
-      <button class="secondary">الجيش والتطوير</button>
-      <button class="secondary">الإعدادات</button>
-    </div>
-  </main>
-
-  <footer>
-    <span>VERSION 0.1 • PRE-ALPHA</span>
-    <span>NOVA STUDIOS © 2026</span>
-  </footer>
+<div id="menu" class="nova-menu-4k nova-menu-loading">
+    <div class="nova-menu-hit hit-play" id="play" aria-label="Play"></div>
+    <div class="nova-menu-hit hit-leaderboard" id="leaderboard" aria-label="Leaderboard"></div>
+    <div class="nova-menu-hit hit-about" id="about" aria-label="About"></div>
 </div>
 
 <div id="game">
@@ -104,7 +74,49 @@ document.getElementById("back-menu").onclick = () => {
 };
 </script>
 
-<script type="module" src="./game3d.js"></script>
+<script>
+window.NOVA_VERSION =
+    new URLSearchParams(location.search).get("v") || "1";
+
+document.getElementById("game-css").href =
+    "./style.css?v=" + encodeURIComponent(window.NOVA_VERSION);
+</script>
+
+<script>
+(() => {
+    const version = window.NOVA_VERSION || "1";
+    const menu = document.getElementById("menu");
+
+    const img = new Image();
+    img.decoding = "async";
+    img.src = "./assets/menu-4k.webp?v=" + encodeURIComponent(version);
+
+    const showMenu = () => {
+        requestAnimationFrame(() => {
+            menu.classList.remove("nova-menu-loading");
+            menu.classList.add("nova-menu-ready");
+        });
+    };
+
+    if (img.complete) {
+        showMenu();
+    } else {
+        img.addEventListener("load", showMenu, {once:true});
+    }
+
+    document.getElementById("leaderboard").addEventListener("click", () => {
+        alert("LEADERBOARD\n\nقائمة المتصدرين ستتوفر قريباً.");
+    });
+
+    document.getElementById("about").addEventListener("click", () => {
+        alert("NOVA WARS\n\n3D STRATEGY\nCOMMAND • CONQUER • SURVIVE");
+    });
+})();
+</script>
+
+<script type="module">
+import("./game3d.js?v=" + encodeURIComponent(window.NOVA_VERSION));
+</script>
 
 </body>
 </html>

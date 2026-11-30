@@ -438,3 +438,88 @@ footer{
     position: relative;
     z-index: 2;
 }
+
+/* ===== SMOOTH IMAGE-FIRST MAIN MENU ===== */
+
+#menu.nova-menu-4k {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    overflow: hidden !important;
+    background:
+        #050505
+        url("./assets/menu-4k.webp")
+        center center / cover
+        no-repeat !important;
+    opacity: 1;
+    transition: opacity .35s ease;
+}
+
+/* لا نعرض الصورة حتى تكتمل */
+#menu.nova-menu-4k.nova-menu-loading {
+    opacity: 0;
+    visibility: hidden;
+}
+
+#menu.nova-menu-4k.nova-menu-ready {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* إلغاء كل عناصر الواجهة القديمة فوق الصورة */
+#menu.nova-menu-4k .menu-bg,
+#menu.nova-menu-4k header,
+#menu.nova-menu-4k main,
+#menu.nova-menu-4k footer {
+    display: none !important;
+}
+
+/* مناطق لمس شفافة فوق أزرار الصورة الأصلية */
+.nova-menu-hit {
+    position: absolute;
+    z-index: 20;
+    display: block;
+    cursor: pointer;
+    background: transparent !important;
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Play */
+.nova-menu-hit.hit-play {
+    left: 13%;
+    top: 47%;
+    width: 25%;
+    height: 10%;
+}
+
+/* Leaderboard */
+.nova-menu-hit.hit-leaderboard {
+    left: 13%;
+    top: 57%;
+    width: 25%;
+    height: 10%;
+}
+
+/* About */
+.nova-menu-hit.hit-about {
+    left: 13%;
+    top: 67%;
+    width: 25%;
+    height: 10%;
+}
+
+.nova-menu-hit:active {
+    transform: scale(.985);
+}
+
+/* منع أي وميض أو تمدد للصورة أثناء الانتقال */
+#menu.nova-menu-4k,
+#menu.nova-menu-4k::before {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    transform: translateZ(0);
+}
